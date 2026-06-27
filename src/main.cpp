@@ -1,7 +1,9 @@
 #include <cstdint>
 #include <iostream>
+#include <optional>
 #include <ostream>
 #include <sstream>
+#include <variant>
 #include <vector>
 #include <cctype>
 
@@ -112,6 +114,35 @@ std::basic_ostream<char> &operator<<(std::basic_ostream<char> &out,
   
   return out;
 }
+
+// TODO: parser
+// expr := (opr num1 num1) | (opr expr expr)
+// opr := mul | dev | add | sub
+
+enum class Operation { Mul, Div, Add, Sub };
+
+class Expression {
+private:
+  Operation m_oper;
+  std::variant<uint16_t, Expression*> m_val1;
+  std::variant<uint16_t, Expression*> m_val2;
+
+public:
+  Expression(Operation oper, std::variant<uint16_t, Expression *> val1,
+             std::variant<uint16_t, Expression *> val2)
+      : m_oper(oper), m_val1(val1), m_val2(val2) {}
+
+  // TODO: free the vals
+};
+
+Expression parser(const std::vector<Token> tokens) {
+  Expression root(Operation::Add, std::variant<uint16_t, Expression *>(),
+                  std::variant<uint16_t, Expression *>());
+  
+  return root;
+}
+
+// TODO: interpretator
 
 int main() {
   auto tokens = lexer("2 + 2");
