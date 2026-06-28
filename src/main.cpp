@@ -7,21 +7,33 @@
 #include <vector>
 #include <cctype>
 
-enum class TokenType { Number, LPrame, RPrame, Mul, Div, Plus, Minus };
+enum class TokenType
+{
+  Number,
+  LPrame,
+  RPrame,
+  Mul,
+  Div,
+  Plus,
+  Minus
+};
 
-class Token {
+class Token
+{
 private:
-  uint16_t m_value;
+  int m_value;
   TokenType m_type;
 
 public:
-  Token(TokenType type, uint16_t value = 0) : m_type(type), m_value(value) {}
+  Token(TokenType type, int value = 0) : m_type(type), m_value(value) {}
 
-  const std::string toStr() const {
+  const std::string toStr() const
+  {
     std::stringstream ss;
     ss << "Token(";
 
-    switch (m_type) {
+    switch (m_type)
+    {
     case TokenType::Number:
       ss << "Number, " << m_value;
       break;
@@ -55,19 +67,26 @@ public:
 };
 
 std::basic_ostream<char> &operator<<(std::basic_ostream<char> &out,
-                                      const Token &tkn) {
+                                     const Token &tkn)
+{
   out << tkn.toStr();
   return out;
 }
 
-std::vector<Token> lexer(const std::string &expr) {
+std::vector<Token> lexer(const std::string &expr)
+{
   std::vector<Token> tokens;
 
-  for (const char &ch : expr) {
-    if (std::isdigit(ch)) {
+  for (const char &ch : expr)
+  {
+    if (std::isdigit(ch))
+    {
       tokens.push_back(Token(TokenType::Number, ch - '0'));
-    } else {
-      switch (ch) {
+    }
+    else
+    {
+      switch (ch)
+      {
       case '(':
         tokens.push_back(Token(TokenType::LPrame));
         break;
@@ -87,10 +106,10 @@ std::vector<Token> lexer(const std::string &expr) {
         tokens.push_back(Token(TokenType::Minus));
         break;
       case ' ':
-	break;
+        break;
       default:
-	std::cerr << "Unexprected Char: " << ch << std::endl;
-	break;
+        std::cerr << "Unexprected Char: " << ch << std::endl;
+        break;
       }
     }
   }
@@ -99,19 +118,24 @@ std::vector<Token> lexer(const std::string &expr) {
 }
 
 std::basic_ostream<char> &operator<<(std::basic_ostream<char> &out,
-                                     const std::vector<Token> &tokens) {
+                                     const std::vector<Token> &tokens)
+{
   out << "[ ";
-  for (size_t i = 0; i < tokens.size(); ++i) {
+  for (size_t i = 0; i < tokens.size(); ++i)
+  {
     const Token &t = tokens.at(i);
 
-    if (i == tokens.size() - 1) {
+    if (i == tokens.size() - 1)
+    {
       out << t.toStr();
-    } else {
+    }
+    else
+    {
       out << t.toStr() << ", ";
     }
   }
   out << " ]";
-  
+
   return out;
 }
 
@@ -119,33 +143,87 @@ std::basic_ostream<char> &operator<<(std::basic_ostream<char> &out,
 // expr := (opr num1 num1) | (opr expr expr)
 // opr := mul | dev | add | sub
 
-enum class Operation { Mul, Div, Add, Sub };
+enum class Operation
+{
+  Mul,
+  Div,
+  Add,
+  Sub
+};
 
-class Expression {
+std::basic_ostream<char> &operator<<(std::basic_ostream<char> &out,
+                                     const Operation &oper)
+{
+  out << "Operation(";
+  switch (oper)
+  {
+  case Operation::Mul:
+    out << "Mul";
+    break;
+  case Operation::Div:
+    out << "Div";
+    break;
+  case Operation::Add:
+    out << "Add";
+    break;
+  case Operation::Sub:
+    out << "Sub";
+    break;
+
+  default:
+    out << "Unknown";
+    break;
+  }
+  out << ")";
+
+  return out;
+}
+
+class Expression
+{
 private:
   Operation m_oper;
-  std::variant<uint16_t, Expression*> m_val1;
-  std::variant<uint16_t, Expression*> m_val2;
+  std::variant<int, Expression *> m_lVal;
+  std::variant<int, Expression *> m_rVal;
 
 public:
-  Expression(Operation oper, std::variant<uint16_t, Expression *> val1,
-             std::variant<uint16_t, Expression *> val2)
-      : m_oper(oper), m_val1(val1), m_val2(val2) {}
+  Expression(Operation oper, std::variant<int, Expression *> lVal,
+             std::variant<int, Expression *> rVal)
+      : m_oper(oper), m_lVal(lVal), m_rVal(rVal) {}
+
+  std::string toStr() const
+  {
+    std::stringstream ss;
+
+    ss << "Expression("
+       << m_oper << ", ";
+
+    if (std::holds_alternative<int>(m_lVal)) {
+      // ss << std::visit(m_lVal);
+    }
+    else if (std::holds_alternative<Expression>(m_lVal)) {
+
+    }
+
+    return ss.str();
+  }
 
   // TODO: free the vals
 };
 
-Expression parser(const std::vector<Token> tokens) {
-  Expression root(Operation::Add, std::variant<uint16_t, Expression *>(),
-                  std::variant<uint16_t, Expression *>());
-  
+Expression parser(const std::vector<Token> tokens)
+{
+  Expression root(Operation::Add, new Expression(Operation::Sub, 10, 5), 20);
+
   return root;
 }
 
 // TODO: interpretator
 
-int main() {
+int main()
+{
   auto tokens = lexer("2 + 2");
   std::cout << tokens << std::endl;
+  auto root = parser(tokens);
   return 0;
 }
