@@ -191,20 +191,66 @@ public:
              std::variant<int, Expression *> rVal)
       : m_oper(oper), m_lVal(lVal), m_rVal(rVal) {}
 
-  std::string toStr() const
+  std::string toStr(int depth = 0) const
   {
     std::stringstream ss;
 
-    ss << "Expression("
-       << m_oper << ", ";
-
-    if (std::holds_alternative<int>(m_lVal)) {
-      // ss << std::visit(m_lVal);
+    if (depth == 0)
+    {
+      ss << "(";
     }
-    else if (std::holds_alternative<Expression>(m_lVal)) {
-
+    else
+    {
+      ss << "\n";
+      for (int i = 0; i < depth; ++i)
+      {
+        ss << '\t';
+      }
+      ss << "(";
     }
 
+    ss << m_oper << ", ";
+
+    std::vector<std::variant<int, Expression *>> valList = {m_rVal, m_lVal};
+
+    for (int i = 0; i < 2; ++i)
+    {
+      auto val = valList.at(i);
+      if (std::holds_alternative<int>(val))
+      {
+        if (i == 1)
+        {
+          ss << std::get<int>(val);
+        }
+        else
+        {
+          ss << std::get<int>(val) << ", ";
+        }
+      }
+      else if (std::holds_alternative<Expression *>(val))
+      {
+        if (i == 1)
+        {
+          ss << std::get<Expression *>(val)->toStr(depth + 1) << "\n";
+          for (int i = 0; i < depth; ++i)
+          {
+            ss << '\t';
+          }
+        }
+        else
+        {
+          ss << std::get<Expression *>(val)->toStr(depth + 1) << ",";
+        }
+      }
+      else
+      {
+        std::cerr << "vale is not valid\n";
+        exit(0);
+      }
+    }
+
+    ss << ")";
+    
     return ss.str();
   }
 
@@ -213,7 +259,11 @@ public:
 
 Expression parser(const std::vector<Token> tokens)
 {
-  Expression root(Operation::Add, new Expression(Operation::Sub, 10, 5), 20);
+  Expression root(Operation::Add,
+                  new Expression(Operation::Sub,
+                                 new Expression(Operation::Div, 10, 2),
+                                 new Expression(Operation::Add, 2, 3)),
+                  new Expression(Operation::Mul, 20, 7));
 
   return root;
 }
@@ -225,5 +275,6 @@ int main()
   auto tokens = lexer("2 + 2");
   std::cout << tokens << std::endl;
   auto root = parser(tokens);
+  std::cout << root.toStr() << '\n';
   return 0;
 }
