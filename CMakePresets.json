@@ -2,20 +2,72 @@
     "version": 8,
     "configurePresets": [
         {
-            "name": "windows-release",
+            "name": "ninja",
+            "hidden": true,
             "generator": "Ninja",
-            "binaryDir": "${sourceDir}/build/${presetName}",
+            "binaryDir": "${sourceDir}/build/${presetName}"
+        },
+        {
+            "name": "msvc",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "cl",
+                "CMAKE_CXX_COMPILER": "cl"
+            }
+        },
+        {
+            "name": "gcc",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "gcc",
+                "CMAKE_CXX_COMPILER": "g++"
+            }
+        },
+        {
+            "name": "release",
+            "hidden": true,
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
             }
         },
         {
-            "name": "windows-debug",
-            "generator": "Ninja",
-            "binaryDir": "${sourceDir}/build/${presetName}",
+            "name": "debug",
+            "hidden": true,
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug"
             }
+        },
+        {
+            "name": "windows-release",
+            "inherits": [
+                "release",
+                "msvc",
+                "ninja"
+            ]
+        },
+        {
+            "name": "windows-debug",
+            "inherits": [
+                "debug",
+                "msvc",
+                "ninja"
+            ]
+        },
+        {
+            "name": "linux-release",
+            "inherits": [
+                "release",
+                "gcc",
+                "ninja"
+            ]
+        },
+        {
+            "name": "linux-debug",
+            "inherits": [
+                "debug",
+                "gcc",
+                "ninja"
+            ]
         }
     ],
     "buildPresets": [
@@ -26,6 +78,14 @@
         {
             "name": "windows-debug",
             "configurePreset": "windows-debug"
+        },
+        {
+            "name": "linux-release",
+            "configurePreset": "linux-release"
+        },
+        {
+            "name": "linux-debug",
+            "configurePreset": "linux-debug"
         }
     ]
 }
