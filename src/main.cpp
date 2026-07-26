@@ -99,6 +99,19 @@ std::ostream &operator<<(
     return oStr;
 }
 
+enum class Operation {
+    Addition,
+    Subtraction,
+    Multiplication,
+    Division
+};
+
+struct Expression {
+    std::variant<int, Expression*> operand1;
+    Operation operation;
+    std::variant<int, Expression*> operand2;
+};
+
 int main()
 {
     // const std::string input{"10 + 2 - 3 ( 50 / 2)"};
